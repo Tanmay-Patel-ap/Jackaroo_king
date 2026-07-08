@@ -1,0 +1,16 @@
+server/build/
+*.exe
+*.obj
+*.a
+*.o
+*.dll
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+build.ninja
+.ninja_deps
+.ninja_log
+*.jpeg
+*.jpg
+*.png
+.vscode/

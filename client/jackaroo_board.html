@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackaroo King Board</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0f3d22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: sans-serif;
+  }
+
+  .board-wrapper {
+    position: relative;
+    width: 520px;
+    height: 520px;
+  }
+
+  /* Square board */
+  .board-outer {
+    position: absolute;
+    inset: 0;
+    background: #c8a028;
+    border-radius: 8px;
+  }
+
+  .board-inner {
+    position: absolute;
+    inset: 8px;
+    background: #ddb36a;
+    border-radius: 4px;
+  }
+
+
+
+  /* Home zones */
+  .home {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    padding: 8px;
+  }
+  .home.tl { top: 150px; left: 80px; background: rgba(200,160,40,0.25); border: 1.5px solid #c8a028; }
+  .home.tr { top:80px; right: 150px; background: rgba(34,136,34,0.25); border: 1.5px solid #228822; }
+  .home.bl { bottom: 80px; left: 150px; background: rgba(34,85,204,0.25); border: 1.5px solid #2255cc; }
+  .home.br { bottom: 150px; right: 80px; background: rgba(204,34,34,0.25); border: 1.5px solid #cc2222; }
+
+  .marble {
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(0,0,0,0.35);
+  }
+  .marble::after {
+    content: '';
+    position: absolute;
+    width: 35%;
+    height: 35%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+    top: 18%;
+    left: 20%;
+  }
+
+  .marble.yellow   { background: radial-gradient(circle at 35% 35%, #ffe066, #c8800a); }
+  .marble.green  { background: radial-gradient(circle at 35% 35%, #66ee66, #156615); }
+  .marble.blue   { background: radial-gradient(circle at 35% 35%, #66aaff, #0a2a99); }
+  .marble.red    { background: radial-gradient(circle at 35% 35%, #ff6666, #991111); }
+
+  /* Track dots */
+  .track-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #7a5c30;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.85;
+  }
+  .track-dot.safe-sq {
+    background: #5a3c10;
+    border: 2px solid #fff;
+    border-radius: 3px;
+    opacity: 1;
+    width: 14px;
+    height: 14px;
+  }
+  .track-dot.final-yellow { background: #7a5c30; border: 2.5px solid #c8a028; border-radius: 50%; opacity: 1; width: 14px; height: 14px; }
+  .track-dot.final-green { background: #7a5c30; border: 2.5px solid #228822; border-radius: 50%; opacity: 1; width: 14px; height: 14px; }
+  .track-dot.final-blue { background: #7a5c30; border: 2.5px solid #2255cc; border-radius: 50%; opacity: 1; width: 14px; height: 14px; }
+  .track-dot.final-red { background: #7a5c30; border: 2.5px solid #cc2222; border-radius: 50%; opacity: 1; width: 14px; height: 14px; }
+
+  /* Center card area */
+  .center-cards {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-stack {
+    position: relative;
+    width: 70px;
+    height: 90px;
+  }
+  .card {
+    position: absolute;
+    width: 66px;
+    height: 86px;
+    border-radius: 8px;
+    border: 1.5px solid #bbb;
+  }
+  .card:nth-child(1) { background: #d8d8d0; top: 4px; left: 4px; transform: rotate(-6deg); }
+  .card:nth-child(2) { background: #e8e8e0; top: 2px; left: 2px; transform: rotate(-2deg); }
+  .card:nth-child(3) {
+    background: #fff;
+    top: 0; left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .card-face {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #2a8a2a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 26px;
+    font-weight: bold;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="board-wrapper">
+  <div class="board-outer"></div>
+  <div class="board-inner"></div>
+
+
+  <!-- Home zones -->
+  <div class="home tl">
+    <div class="marble yellow"></div>
+    <div class="marble yellow"></div>
+    <div class="marble yellow"></div>
+    <div class="marble yellow"></div>
+  </div>
+  <div class="home tr">
+    <div class="marble green"></div>
+    <div class="marble green"></div>
+    <div class="marble green"></div>
+    <div class="marble green"></div>
+  </div>
+  <div class="home bl">
+    <div class="marble blue"></div>
+    <div class="marble blue"></div>
+    <div class="marble blue"></div>
+    <div class="marble blue"></div>
+  </div>
+  <div class="home br">
+    <div class="marble red"></div>
+    <div class="marble red"></div>
+    <div class="marble red"></div>
+    <div class="marble red"></div>
+  </div>
+
+  <!-- ===== TRACK DOTS ===== -->
+  <!-- Seg 1: Blue → Yellow — N5 → NW5(14) → W5 → N4 -->
+  <div class="track-dot safe-sq" style="left:220px;top:470px;"></div>
+  <div class="track-dot" style="left:220px;top:450px;"></div>
+  <div class="track-dot" style="left:220px;top:430px;"></div>
+  <div class="track-dot" style="left:220px;top:410px;"></div>
+  <div class="track-dot" style="left:220px;top:390px;"></div>
+  <div class="track-dot" style="left:220px;top:370px;"></div>
+  <div class="track-dot" style="left:206px;top:356px;"></div>
+  <div class="track-dot" style="left:192px;top:342px;"></div>
+  <div class="track-dot" style="left:178px;top:328px;"></div>
+  <div class="track-dot" style="left:164px;top:314px;"></div>
+  <div class="track-dot" style="left:150px;top:300px;"></div>
+  <div class="track-dot" style="left:130px;top:300px;"></div>
+  <div class="track-dot" style="left:110px;top:300px;"></div>
+  <div class="track-dot" style="left:90px;top:300px;"></div>
+  <div class="track-dot" style="left:70px;top:300px;"></div>
+  <div class="track-dot" style="left:50px;top:300px;"></div>
+  <div class="track-dot" style="left:50px;top:280px;"></div>
+  <div class="track-dot" style="left:50px;top:260px;"></div>
+  <div class="track-dot" style="left:50px;top:240px;"></div>
+  <div class="track-dot safe-sq" style="left:50px;top:220px;"></div>
+
+  <!-- Seg 2: Yellow → Green — E5 → NE5(14) → N5 → E4 -->
+  <div class="track-dot" style="left:70px;top:220px;"></div>
+  <div class="track-dot" style="left:90px;top:220px;"></div>
+  <div class="track-dot" style="left:110px;top:220px;"></div>
+  <div class="track-dot" style="left:130px;top:220px;"></div>
+  <div class="track-dot" style="left:150px;top:220px;"></div>
+  <div class="track-dot" style="left:164px;top:206px;"></div>
+  <div class="track-dot" style="left:178px;top:192px;"></div>
+  <div class="track-dot" style="left:192px;top:178px;"></div>
+  <div class="track-dot" style="left:206px;top:164px;"></div>
+  <div class="track-dot" style="left:220px;top:150px;"></div>
+  <div class="track-dot" style="left:220px;top:130px;"></div>
+  <div class="track-dot" style="left:220px;top:110px;"></div>
+  <div class="track-dot" style="left:220px;top:90px;"></div>
+  <div class="track-dot" style="left:220px;top:70px;"></div>
+  <div class="track-dot" style="left:220px;top:50px;"></div>
+  <div class="track-dot" style="left:240px;top:50px;"></div>
+  <div class="track-dot" style="left:260px;top:50px;"></div>
+  <div class="track-dot" style="left:280px;top:50px;"></div>
+  <div class="track-dot safe-sq" style="left:300px;top:50px;"></div>
+
+  <!-- Seg 3: Green → Red — S5 → SE5(14) → E5 → S4 -->
+  <div class="track-dot" style="left:300px;top:70px;"></div>
+  <div class="track-dot" style="left:300px;top:90px;"></div>
+  <div class="track-dot" style="left:300px;top:110px;"></div>
+  <div class="track-dot" style="left:300px;top:130px;"></div>
+  <div class="track-dot" style="left:300px;top:150px;"></div>
+  <div class="track-dot" style="left:314px;top:164px;"></div>
+  <div class="track-dot" style="left:328px;top:178px;"></div>
+  <div class="track-dot" style="left:342px;top:192px;"></div>
+  <div class="track-dot" style="left:356px;top:206px;"></div>
+  <div class="track-dot" style="left:370px;top:220px;"></div>
+  <div class="track-dot" style="left:390px;top:220px;"></div>
+  <div class="track-dot" style="left:410px;top:220px;"></div>
+  <div class="track-dot" style="left:430px;top:220px;"></div>
+  <div class="track-dot" style="left:450px;top:220px;"></div>
+  <div class="track-dot" style="left:470px;top:220px;"></div>
+  <div class="track-dot" style="left:470px;top:240px;"></div>
+  <div class="track-dot" style="left:470px;top:260px;"></div>
+  <div class="track-dot" style="left:470px;top:280px;"></div>
+  <div class="track-dot safe-sq" style="left:470px;top:300px;"></div>
+
+  <!-- Seg 4: Red → Blue — W5 → SW5(14) → S5 → W4 -->
+  <div class="track-dot" style="left:450px;top:300px;"></div>
+  <div class="track-dot" style="left:430px;top:300px;"></div>
+  <div class="track-dot" style="left:410px;top:300px;"></div>
+  <div class="track-dot" style="left:390px;top:300px;"></div>
+  <div class="track-dot" style="left:370px;top:300px;"></div>
+  <div class="track-dot" style="left:356px;top:314px;"></div>
+  <div class="track-dot" style="left:342px;top:328px;"></div>
+  <div class="track-dot" style="left:328px;top:342px;"></div>
+  <div class="track-dot" style="left:314px;top:356px;"></div>
+  <div class="track-dot" style="left:300px;top:370px;"></div>
+  <div class="track-dot" style="left:300px;top:390px;"></div>
+  <div class="track-dot" style="left:300px;top:410px;"></div>
+  <div class="track-dot" style="left:300px;top:430px;"></div>
+  <div class="track-dot" style="left:300px;top:450px;"></div>
+  <div class="track-dot" style="left:300px;top:470px;"></div>
+  <div class="track-dot" style="left:280px;top:470px;"></div>
+  <div class="track-dot" style="left:260px;top:470px;"></div>
+  <div class="track-dot" style="left:240px;top:470px;"></div>
+  <div class="track-dot safe-sq" style="left:220px;top:470px;"></div>
+
+
+  <!-- Safe zone / final home lanes -->
+  <!-- Yellow safe lane (east from 50,260) -->
+  <div class="track-dot final-yellow" style="left:70px;top:260px;"></div>
+  <div class="track-dot final-yellow" style="left:90px;top:260px;"></div>
+  <div class="track-dot final-yellow" style="left:110px;top:260px;"></div>
+  <div class="track-dot final-yellow" style="left:130px;top:260px;"></div>
+  <!-- Green safe lane (south from 260,50) -->
+  <div class="track-dot final-green" style="left:260px;top:70px;"></div>
+  <div class="track-dot final-green" style="left:260px;top:90px;"></div>
+  <div class="track-dot final-green" style="left:260px;top:110px;"></div>
+  <div class="track-dot final-green" style="left:260px;top:130px;"></div>
+  <!-- Red safe lane (west from 470,260) -->
+  <div class="track-dot final-red" style="left:450px;top:260px;"></div>
+  <div class="track-dot final-red" style="left:430px;top:260px;"></div>
+  <div class="track-dot final-red" style="left:410px;top:260px;"></div>
+  <div class="track-dot final-red" style="left:390px;top:260px;"></div>
+  <!-- Blue safe lane (north from 260,470) -->
+  <div class="track-dot final-blue" style="left:260px;top:450px;"></div>
+  <div class="track-dot final-blue" style="left:260px;top:430px;"></div>
+  <div class="track-dot final-blue" style="left:260px;top:410px;"></div>
+  <div class="track-dot final-blue" style="left:260px;top:390px;"></div>
+
+  <!-- Center card stack -->
+  <div class="center-cards">
+    <div class="card-stack">
+      <div class="card"></div>
+      <div class="card"></div>
+      <div class="card">
+        <div class="card-face">+</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
